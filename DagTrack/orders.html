@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DagTrack - Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F5E6D3; /* Cream */
+            --bg-secondary: #FFFFFF; /* Milk White */
+            --text-primary: #1F1F1F; /* Dark Roast Black */
+            --text-secondary: #4B2E2B; /* Espresso Brown */
+            --border-color: rgba(198, 139, 89, 0.2); /* Caramel with transparency */
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #7A4F3E 60%, #C68B59 100%); /* Espresso Brown to Caramel gradient */
+            --accent: #C68B59; /* Caramel */
+            --accent-light: #D4A574; /* Lighter Caramel */
+            --accent-hover: #A87140; /* Darker Caramel */
+            --accent-rgb: 198, 139, 89; /* RGB for accent color */
+            --card-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.1);
+            --card-shadow-hover: 0 8px 30px rgba(var(--accent-rgb), 0.15);
+            --success: #1b5e20;
+            --success-bg: #e8f5ee;
+            --warning: #f57f17;
+            --warning-bg: #fff8e1;
+            --danger: #c62828;
+            --danger-bg: #ffebee;
+            --info: #3498db;
+            --info-bg: #eaf6fd;
+        }
+
+        body.dark-mode {
+            --bg-primary: #4B2E2B; /* Espresso Brown */
+            --bg-secondary: #3A2A27; /* Slightly darker Espresso Brown */
+            --text-primary: #F5E6D3; /* Cream */
+            --text-secondary: #d9cdbf;
+            --border-color: rgba(var(--accent-rgb), 0.3);
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #6A4B3B 60%, #9C6F5A 100%);
+            --accent: #C68B59;
+            --accent-light: #D4A574;
+            --accent-hover: #A87140;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.3);
+            --success: #4caf85;
+            --success-bg: #1b5e20;
+            --warning: #d4a017;
+            --warning-bg: #f57f17;
+            --danger: #ff5555;
+            --danger-bg: #c62828;
+            --info: #6cb7ed;
+            --info-bg: #215a8a;
+        }
+        
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-primary); /* Cream */
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .sidebar-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-menu a .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .user-profile {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            padding-top: 15px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+        }
+
+        .user-info .role {
+            opacity: 0.8;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content { margin-left: 250px; padding: 28px 32px; min-height: 100vh; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+
+        .page-header-left h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .page-header-left p { color: var(--text-secondary); font-size: 14px; }
+
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+
+        /* ===== STAT CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: ''; /* Keep content empty */
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent-light);
+            border-radius: 14px 14px 0 0;
+        }
+
+        .stat-card:hover { box-shadow: var(--card-shadow-hover); transform: translateY(-2px); }
+
+        .stat-card .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'DM Serif Display', serif;
+        }
+
+        .stat-card .stat-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .stat-card .stat-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 32px;
+            opacity: 0.12;
+        }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            background: var(--bg-secondary);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%; /* Keep width 100% */
+            padding: 10px 14px 10px 38px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 9px;
+            font-size: 14px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .search-box input:focus { border-color: var(--accent-light); }
+        .search-box .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; } /* Keep search icon styles */
+
+        .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .filter-btn {
+            padding: 9px 16px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover { border-color: var(--accent-light); color: var(--accent); }
+        .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .date-filter-group { display: flex; gap: 8px; align-items: center; }
+
+        .date-filter-group input[type="date"] {
+            padding: 9px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .date-filter-group input[type="date"]:focus { border-color: var(--accent-light); }
+        
+        .date-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+        .toolbar-right { display: flex; gap: 8px; margin-left: auto; }
+
+        .btn {
+            padding: 9px 18px;
+            border-radius: 9px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.3); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border-color); color: var(--text-secondary); }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+
+        /* ===== TABLE ===== */
+        .table-container {
+            background: var(--bg-secondary);
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden; /* Keep overflow hidden */
+        }
+
+        .table-header-bar {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-header-bar h3 { /* Keep table header h3 styles */
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table-header-bar .record-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .orders-table { /* Keep orders table styles */
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table thead {
+            background: var(--bg-primary);
+        }
+
+        .orders-table th {
+            padding: 13px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .orders-table th:hover { color: var(--accent); }
+        .orders-table th .sort-arrow { opacity: 0.4; margin-left: 4px; } /* Keep sort arrow styles */
+        .orders-table th.sorted .sort-arrow { opacity: 1; color: var(--accent); }
+
+        .orders-table td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .orders-table tbody tr {
+            transition: background-color 0.15s;
+            cursor: pointer;
+        }
+
+        .orders-table tbody tr:hover { background: rgba(var(--accent-rgb),0.04); }
+        .orders-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Expandable row */
+        .orders-table tbody tr.expanded { background: rgba(140,90,60,0.06); }
+        .detail-row td { padding: 0 !important; border-bottom: 2px solid var(--accent-light) !important; }
+        .detail-row.hidden { display: none; }
+
+        .detail-panel { /* Keep detail panel styles */
+            padding: 20px 24px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .detail-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .detail-section h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .detail-items-table { width: 100%; border-collapse: collapse; }
+        .detail-items-table th, .detail-items-table td {
+            padding: 8px 10px;
+            text-align: left; /* Keep text-align left */
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .detail-items-table th {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .detail-items-table tbody tr:last-child td { border-bottom: none; }
+
+        .order-meta-list { list-style: none; }
+        .order-meta-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .order-meta-list li:last-child { border-bottom: none; }
+        .order-meta-list li .meta-label { color: var(--text-secondary); }
+        .order-meta-list li .meta-value { font-weight: 600; }
+        
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0 0;
+            margin-top: 6px;
+            border-top: 2px solid var(--border-color);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .detail-actions { display: flex; gap: 8px; margin-top: 14px; } /* Keep detail actions styles */
+
+        /* Order ID */
+        .order-id {
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'DM Serif Display', serif;
+            font-size: 15px;
+        }
+
+        .expand-icon { /* Keep expand icon styles */
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-color);
+            font-size: 11px;
+            margin-right: 8px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        tr.expanded .expand-icon { background: var(--accent); color: white; border-color: var(--accent); transform: rotate(90deg); }
+
+        /* Status Badges */ /* Keep status badges styles */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; }
+
+        .badge-completed { background: var(--success-bg); color: var(--success); }
+        .badge-completed::before { background: var(--success); }
+        .badge-pending { background: var(--warning-bg); color: var(--warning); }
+        .badge-pending::before { background: var(--warning); }
+        .badge-preparing { background: rgba(var(--accent-rgb), 0.15); color: var(--accent); }
+        .badge-preparing::before { background: var(--accent); }
+        .badge-ready { background: var(--info-bg); color: var(--info); }
+        .badge-ready::before { background: var(--info); }
+        .badge-cancelled { background: var(--danger-bg); color: var(--danger); }
+        .badge-cancelled::before { background: var(--danger); }
+        
+        /* Status action buttons */
+        .status-action-btn {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .status-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.3);
+        }
+
+        .status-action-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Payment pill */
+        .payment-pill {
+            font-size: 11px;
+            padding: 4px 10px; /* Keep padding */
+            background: var(--info-bg); /* Use info background for payment */
+            color: var(--info);
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        /* Empty / Loading states */ /* Keep empty/loading states styles */
+        .state-container {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        .state-container .state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .state-container p { font-size: 15px; }
+        .state-container small { font-size: 13px; opacity: 0.7; }
+        
+        .spinner {
+            display: inline-block;
+            width: 28px; height: 28px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } } /* Keep spin animation */
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; } /* Keep toast show styles */
+        #toast.success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+        #toast.error { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; } /* Keep modal overlay open styles */
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            transform: scale(0.95);
+            transition: transform 0.25s;
+        } /* Keep modal styles */
+        .modal-overlay.open .modal { transform: scale(1); }
+
+        .modal h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+        .modal p.modal-sub { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; } /* Keep modal sub styles */
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 7px; }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 9px;
+            font-size: 14px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group select:focus, .form-group input:focus { border-color: var(--accent-light); } /* Keep focus styles */
+
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+        /* Receipt Modal */
+        .receipt {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            max-height: 420px;
+            overflow-y: auto;
+            background: #fff;
+            color: #111;
+            padding: 24px;
+            border-radius: 8px; /* Keep border-radius */
+            border: 1px dashed #ccc;
+        }
+        body.dark-mode .receipt { background: #f5f0e8; }
+        .receipt-title { text-align: center; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .receipt-divider { border: none; border-top: 1px dashed #999; margin: 8px 0; }
+        .receipt-row { display: flex; justify-content: space-between; }
+        .receipt-total { font-weight: bold; font-size: 14px; }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        .pagination-info { font-size: 13px; color: var(--text-secondary); } /* Keep pagination info styles */
+        .pagination-btns { display: flex; gap: 6px; }
+        .page-btn {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 7px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+        }
+        .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } /* Keep hover styles */
+        .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* Dark mode toggle */
+        .dark-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        .dark-toggle:hover { background: rgba(255,255,255,0.2); } /* Keep dark toggle hover styles */
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main-content { margin-left: 200px; padding: 18px; } /* Keep main content styles */
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .detail-panel-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .toolbar, .page-header, .stats-grid, .table-header-bar, .pagination { display: none !important; }
+            .main-content { margin-left: 0; padding: 0; }
+            .receipt { border: none; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo/logo.png" alt="DagTrack Logo">
+            <h1>DagTrack</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="products.html"><span class="icon">☕</span> Products</a></li>
+            <li><a href="inventory.html"><span class="icon">📦</span> Inventory</a></li>
+            <li><a href="orders.html" class="active"><span class="icon">📋</span> Orders</a></li>
+            <li><a href="reports.html"><span class="icon">📈</span> Reports</a></li>
+            <li><a href="team.html"><span class="icon">👥</span> Meet the Team</a></li>
+            <li><a href="settings.html"><span class="icon">⚙️</span> Settings</a></li>
+        </ul>
+        <div class="user-profile">
+            <div class="user-info">
+                <p id="userName">Loading...</p>
+                <p class="role" id="userRole">User</p>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-left">
+                <h1>📋 Orders</h1>
+                <p id="lastRefresh">Loading orders...</p>
+            </div>
+            <div class="header-actions">
+                <button class="dark-toggle" onclick="toggleDark()" title="Toggle dark mode">🌙</button>
+                <button class="btn btn-outline" onclick="loadOrders()">🔄 Refresh</button>
+                <button class="btn btn-primary" onclick="openExportModal()">⬇️ Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" id="statTotal">—</div>
+                <div class="stat-sub" id="statTotalSub">All time</div>
+                <span class="stat-icon">📋</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Today's Revenue</div>
+                <div class="stat-value" id="statRevenue">—</div>
+                <div class="stat-sub" id="statRevenueSub">Completed orders</div>
+                <span class="stat-icon">💰</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Completed</div>
+                <div class="stat-value" id="statCompleted">—</div>
+                <div class="stat-sub" id="statCompletedSub">Orders today</div>
+                <span class="stat-icon">✅</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" id="statPending">—</div>
+                <div class="stat-sub" id="statPendingSub">Needs attention</div>
+                <span class="stat-icon">⏳</span>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search order #, customer name..." oninput="applyFilters()">
+            </div>
+
+            <div class="filter-group" id="statusFilters">
+                <button class="filter-btn active" data-status="" onclick="setStatusFilter(this)">All</button>
+                <button class="filter-btn" data-status="completed" onclick="setStatusFilter(this)">✅ Completed</button>
+                <button class="filter-btn" data-status="pending" onclick="setStatusFilter(this)">⏳ Pending</button>
+                <button class="filter-btn" data-status="cancelled" onclick="setStatusFilter(this)">❌ Cancelled</button>
+            </div>
+
+            <div class="date-filter-group">
+                <span class="date-label">From</span>
+                <input type="date" id="dateFrom" onchange="applyFilters()">
+                <span class="date-label">To</span>
+                <input type="date" id="dateTo" onchange="applyFilters()">
+                <button class="btn btn-outline btn-sm" onclick="clearDates()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Pending Orders from localStorage -->
+        <div class="pending-orders-section" style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 15px;">Pending Orders (Local)</h3>
+            <div id="localPendingOrders" style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <p style="text-align: center; color: #666; padding: 20px;">No local pending orders</p>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div class="table-header-bar">
+                <h3>Order History</h3>
+                <span class="record-count" id="recordCount">Loading...</span>
+            </div>
+
+            <div id="loadingState" class="state-container">
+                <div class="spinner"></div>
+                <p>Loading orders...</p>
+            </div>
+
+            <div id="emptyState" class="state-container" style="display:none;">
+                <div class="state-icon">📭</div>
+                <p>No orders found</p>
+                <small>Try adjusting your search or date filters</small>
+            </div>
+
+            <table class="orders-table" id="ordersTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th style="width:40px;"></th>
+                        <th onclick="sortTable('id')" style="width:110px;">Order # <span class="sort-arrow">↕</span></th>
+                        <th onclick="sortTable('created_at')" style="width:150px;">Date & Time <span class="sort-arrow">↕</span></th>
+                        <th onclick="sortTable('customer_name')">Customer</th>
+                        <th onclick="sortTable('item_count')" style="width:80px;">Items <span class="sort-arrow">↕</span></th>
+                        <th onclick="sortTable('payment_method')" style="width:110px;">Payment</th>
+                        <th onclick="sortTable('total_amount')" style="width:110px;">Total <span class="sort-arrow">↕</span></th>
+                        <th onclick="sortTable('status')" style="width:120px;">Status <span class="sort-arrow">↕</span></th>
+                        <th style="width:100px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+            </table>
+
+            <div class="pagination" id="paginationBar" style="display:none;">
+                <div class="pagination-info" id="paginationInfo"></div>
+                <div class="pagination-btns" id="paginationBtns"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal">
+            <h2>Update Order Status</h2>
+            <p class="modal-sub" id="statusModalSub">Change the status of this order</p>
+            <input type="hidden" id="statusOrderId">
+            <div class="form-group">
+                <label>Order Number</label>
+                <input type="text" id="statusOrderNum" readonly style="opacity:0.7;">
+            </div>
+            <div class="form-group">
+                <label>New Status</label>
+                <select id="statusSelect">
+                    <option value="completed">✅ Completed</option>
+                    <option value="pending">⏳ Pending</option>
+                    <option value="cancelled">❌ Cancelled</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitStatusUpdate()">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal" style="max-width:500px;">
+            <h2>🧾 Receipt</h2>
+            <p class="modal-sub" id="receiptModalSub"></p>
+            <div class="receipt" id="receiptContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+                <button class="btn btn-primary" onclick="printReceipt()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <h2>⬇️ Export Orders</h2>
+            <p class="modal-sub">Download your filtered orders as a CSV file</p>
+            <div class="form-group">
+                <label>Date Range</label>
+                <select id="exportRange">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="all" selected>All Orders (current filter)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Include</label>
+                <select id="exportStatus">
+                    <option value="">All Statuses</option>
+                    <option value="completed">Completed Only</option>
+                    <option value="pending">Pending Only</option>
+                    <option value="cancelled">Cancelled Only</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('exportModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="exportCSV()">Download CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ===== STATE =====
+        let allOrders = [];
+        let filteredOrders = [];
+        let currentPage = 1;
+        const PAGE_SIZE = 20;
+        let sortKey = 'created_at';
+        let sortDir = -1; // -1 = desc, 1 = asc
+        let activeStatus = '';
+        let expandedOrderId = null;
+
+        const API_BASE = 'http://localhost/POS';
+
+        // ===== INIT =====
+        window.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+            if (!localStorage.getItem('user_token')) { window.location.href = 'login.html'; return; }
+            document.getElementById('userName').textContent = userData.fullname || 'User';
+            document.getElementById('userRole').textContent = userData.role ? userData.role.charAt(0).toUpperCase() + userData.role.slice(1) : 'Role';
+
+            // Set default date range (last 30 days) using local date
+            const today = new Date();
+            const prior = new Date(today);
+            prior.setDate(prior.getDate() - 30);
+            
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const priorYear = prior.getFullYear();
+            const priorMonth = String(prior.getMonth() + 1).padStart(2, '0');
+            const priorDay = String(prior.getDate()).padStart(2, '0');
+            
+            document.getElementById('dateTo').value = `${year}-${month}-${day}`;
+            document.getElementById('dateFrom').value = `${priorYear}-${priorMonth}-${priorDay}`;
+
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('user_token');
+                    localStorage.removeItem('user_data');
+                    window.location.href = 'login.html';
+                }
+            });
+
+            loadOrders();
+            
+            // Auto-refresh every 15 seconds to detect new orders
+            setInterval(() => {
+                const cacheBuster = new Date().getTime();
+                fetch(`${API_BASE}/orders.php?filter=all&_=${cacheBuster}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            const newCount = data.data.length;
+                            if (newCount !== allOrders.length) {
+                                console.log('New orders detected, refreshing...');
+                                allOrders = data.data || [];
+                                updateStats();
+                                applyFilters();
+                            }
+                        }
+                    })
+                    .catch(err => console.log('Auto-refresh error:', err));
+            }, 15000);
+            
+            // Refresh when page becomes visible (user returns from another tab)
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    loadOrders();
+                    refreshPendingOrdersInTable();
+                }
+            });
+            
+            // Also refresh on window focus
+            window.addEventListener('focus', () => {
+                loadOrders();
+                refreshPendingOrdersInTable();
+            });
+            
+            // Auto-refresh local pending orders every 3 seconds
+            setInterval(() => {
+                loadLocalPendingOrders();
+            }, 3000);
+        });
+
+        // ===== LOAD =====
+        async function loadOrders() {
+            showLoading();
+            console.log('Loading orders from API...');
+            try {
+                // Add cache-busting query param to ensure fresh data
+                const cacheBuster = new Date().getTime();
+                const res = await fetch(`${API_BASE}/orders.php?filter=all&_=${cacheBuster}`);
+                console.log('Response status:', res.status);
+                const data = await res.json();
+                console.log('API Response:', data);
+                
+                if (data.success) {
+                    const localPendingOrders = getLocalPendingOrdersFromStorage().map(order => convertPendingOrderForDisplay(order));
+
+                    allOrders = [...(data.data || []), ...localPendingOrders];
+                    updateStats();
+                    applyFilters();
+                    const now = new Date().toLocaleTimeString();
+                    document.getElementById('lastRefresh').textContent = `Last refreshed at ${now} · ${allOrders.length} total orders`;
+                } else {
+                    showToast('Failed to load orders: ' + (data.message || 'Unknown error'), 'error');
+                    showEmpty();
+                }
+            } catch (e) {
+                console.error('Error loading orders:', e);
+                showToast('Cannot connect to server. Make sure XAMPP is running.', 'error');
+                showEmpty();
+            }
+        }
+
+        // ===== STATS =====
+        function updateStats() {
+            // Use local date instead of UTC
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+            
+            console.log('Today date string:', todayStr);
+            console.log('Sample order created_at:', allOrders[0]?.created_at);
+            
+            const todayOrders = allOrders.filter(o => o.created_at && o.created_at.startsWith(todayStr));
+            console.log('Today orders:', todayOrders.length);
+            
+            const todayCompleted = todayOrders.filter(o => o.status === 'completed');
+            const todayRevenue = todayCompleted.reduce((s, o) => s + parseFloat(o.total_amount || 0), 0);
+            const todayPending = todayOrders.filter(o => o.status === 'pending').length;
+
+            document.getElementById('statTotal').textContent = allOrders.length;
+            document.getElementById('statTotalSub').textContent = `${todayOrders.length} today`;
+            document.getElementById('statRevenue').textContent = '₱' + todayRevenue.toFixed(2);
+            document.getElementById('statRevenueSub').textContent = `${todayCompleted.length} completed today`;
+            document.getElementById('statCompleted').textContent = todayCompleted.length;
+            document.getElementById('statCompletedSub').textContent = `of ${todayOrders.length} today`;
+            document.getElementById('statPending').textContent = todayPending;
+            document.getElementById('statPendingSub').textContent = todayPending > 0 ? '⚠️ Needs attention' : 'All clear';
+        }
+
+        // ===== FILTER & SORT =====
+        function setStatusFilter(btn) {
+            document.querySelectorAll('#statusFilters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeStatus = btn.dataset.status;
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            console.log('Filter - dateFrom:', dateFrom, 'dateTo:', dateTo);
+            console.log('All orders count:', allOrders.length);
+            if (allOrders.length > 0) {
+                console.log('Sample created_at:', allOrders[0].created_at);
+            }
+
+            filteredOrders = allOrders.filter(o => {
+                if (activeStatus && o.status !== activeStatus) return false;
+
+                if (q) {
+                    const haystack = [o.order_number, o.customer_name, o.id].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+
+                if (dateFrom || dateTo) {
+                    // Extract date part from created_at (format: "2026-05-02 00:34:00")
+                    const oDate = o.created_at ? o.created_at.split(' ')[0] : '';
+                    console.log('Order date:', oDate, 'from filter:', dateFrom, 'to filter:', dateTo);
+                    if (dateFrom && oDate < dateFrom) return false;
+                    if (dateTo && oDate > dateTo) return false;
+                }
+
+                return true;
+            });
+
+            // Sort
+            filteredOrders.sort((a, b) => {
+                let va = a[sortKey], vb = b[sortKey];
+                if (sortKey === 'total_amount' || sortKey === 'item_count' || sortKey === 'id') {
+                    va = parseFloat(va) || 0;
+                    vb = parseFloat(vb) || 0;
+                } else {
+                    va = String(va || '').toLowerCase();
+                    vb = String(vb || '').toLowerCase();
+                }
+                if (va < vb) return -1 * sortDir;
+                if (va > vb) return 1 * sortDir;
+                return 0;
+            });
+
+            console.log('Filtered orders:', filteredOrders.length);
+            currentPage = 1;
+            renderTable();
+        }
+
+        function sortTable(key) {
+            if (sortKey === key) sortDir = -sortDir;
+            else { sortKey = key; sortDir = -1; }
+            applyFilters();
+        }
+
+        function clearDates() {
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            applyFilters();
+        }
+
+        // ===== RENDER =====
+        function renderTable() {
+            const total = filteredOrders.length;
+            console.log('renderTable - Total filtered orders:', total);
+            console.log('Sample order:', filteredOrders[0]);
+            
+            const totalPages = Math.ceil(total / PAGE_SIZE);
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageOrders = filteredOrders.slice(start, start + PAGE_SIZE);
+
+            document.getElementById('recordCount').textContent = `${total} order${total !== 1 ? 's' : ''} found`;
+
+            if (total === 0) { 
+                console.log('Showing empty state - no orders');
+                showEmpty(); 
+                return; 
+            }
+
+            console.log('Rendering table with', pageOrders.length, 'orders');
+            
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('ordersTable').style.display = 'table';
+            document.getElementById('paginationBar').style.display = 'flex';
+
+            const tbody = document.getElementById('ordersBody');
+            tbody.innerHTML = '';
+
+            pageOrders.forEach(order => {
+                const statusClass = `badge-${order.status || 'pending'}`;
+                const statusLabel = (order.status || 'pending').charAt(0).toUpperCase() + (order.status || '').slice(1);
+                const dt = formatDateTime(order.created_at);
+                const isExpanded = expandedOrderId === order.id;
+
+                // Main row
+                const tr = document.createElement('tr');
+                tr.className = isExpanded ? 'expanded' : '';
+                tr.innerHTML = `
+                    <td style="padding-left:18px;">
+                        <span class="expand-icon">${isExpanded ? '▶' : '▶'}</span>
+                    </td>
+                    <td><span class="order-id">#${order.order_number || order.id}</span></td>
+                    <td>
+                        <div style="font-size:13px;">${dt.date}</div>
+                        <div style="font-size:11px;color:var(--text-secondary);">${dt.time}</div>
+                    </td>
+                    <td>${escHtml(order.customer_name || 'Walk-in Customer')}</td>
+                    <td style="text-align:center;">${order.item_count || (order.items ? order.items.length : 0)}</td>
+                    <td><span class="payment-pill">${escHtml(order.payment_method || 'cash')}</span></td>
+                    <td><strong>₱${parseFloat(order.total_amount || 0).toFixed(2)}</strong></td>
+                    <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+                    <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            ${getStatusActionButton(order.id, order.status)}
+                            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openReceiptModal(${order.id})" title="View Receipt">🧾</button>
+                        </div>
+                    </td>
+                `;
+                tr.addEventListener('click', () => toggleExpand(order.id));
+                tbody.appendChild(tr);
+
+                // Detail row
+                const detailTr = document.createElement('tr');
+                detailTr.className = `detail-row ${isExpanded ? '' : 'hidden'}`;
+                detailTr.id = `detail-${order.id}`;
+                const items = order.items || [];
+                const itemsHTML = items.length > 0 ? `
+                    <table class="detail-items-table">
+                        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+                        <tbody>
+                            ${items.map(i => `<tr>
+                                <td>${escHtml(i.product_name || 'Unknown')}</td>
+                                <td>${i.quantity}</td>
+                                <td>₱${parseFloat(i.unit_price||0).toFixed(2)}</td>
+                                <td>₱${parseFloat(i.subtotal||0).toFixed(2)}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                ` : '<p style="color:var(--text-secondary);font-size:13px;">No item details available</p>';
+
+                detailTr.innerHTML = `
+                    <td colspan="9">
+                        <div class="detail-panel">
+                            <div class="detail-panel-grid">
+                                <div class="detail-section">
+                                    <h4>Order Items</h4>
+                                    ${itemsHTML}
+                                    <div class="order-total-row">
+                                        <span>Total</span>
+                                        <span>₱${parseFloat(order.total_amount||0).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                                <div class="detail-section">
+                                    <h4>Order Details</h4>
+                                    <ul class="order-meta-list">
+                                        <li><span class="meta-label">Order Number</span><span class="meta-value">${escHtml(order.order_number || String(order.id))}</span></li>
+                                        <li><span class="meta-label">Customer</span><span class="meta-value">${escHtml(order.customer_name || 'Walk-in Customer')}</span></li>
+                                        <li><span class="meta-label">Date</span><span class="meta-value">${dt.date}</span></li>
+                                        <li><span class="meta-label">Time</span><span class="meta-value">${dt.time}</span></li>
+                                        <li><span class="meta-label">Payment</span><span class="meta-value">${escHtml(order.payment_method || 'Cash')}</span></li>
+                                        <li><span class="meta-label">Discount</span><span class="meta-value">₱${parseFloat(order.discount_amount||0).toFixed(2)}</span></li>
+                                        <li><span class="meta-label">Tax</span><span class="meta-value">₱${parseFloat(order.tax_amount||0).toFixed(2)}</span></li>
+                                        <li><span class="meta-label">Status</span><span class="meta-value"><span class="badge ${statusClass}">${statusLabel}</span></span></li>
+                                    </ul>
+                                    <div class="detail-actions">
+                                        <button class="btn btn-primary btn-sm" onclick="openReceiptModal(${order.id})">🧾 View Receipt</button>
+                                        <button class="btn btn-outline btn-sm" onclick="openStatusModal(${order.id},'${escHtml(order.order_number||'')}','${order.status}')">✏️ Update Status</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(detailTr);
+            });
+
+            // Pagination
+            document.getElementById('paginationInfo').textContent =
+                `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total} orders`;
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const container = document.getElementById('paginationBtns');
+            container.innerHTML = '';
+
+            const addBtn = (label, page, disabled, active) => {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${active ? 'active' : ''}`;
+                btn.textContent = label;
+                btn.disabled = disabled;
+                btn.onclick = () => { currentPage = page; renderTable(); };
+                container.appendChild(btn);
+            };
+
+            addBtn('«', 1, currentPage === 1, false);
+            addBtn('‹', currentPage - 1, currentPage === 1, false);
+
+            const range = 2;
+            for (let p = Math.max(1, currentPage - range); p <= Math.min(totalPages, currentPage + range); p++) {
+                addBtn(p, p, false, p === currentPage);
+            }
+
+            addBtn('›', currentPage + 1, currentPage === totalPages || totalPages === 0, false);
+            addBtn('»', totalPages, currentPage === totalPages || totalPages === 0, false);
+        }
+
+        function toggleExpand(orderId) {
+            if (expandedOrderId === orderId) {
+                expandedOrderId = null;
+            } else {
+                expandedOrderId = orderId;
+            }
+            renderTable();
+            // Scroll to expanded row
+            if (expandedOrderId) {
+                setTimeout(() => {
+                    const el = document.getElementById(`detail-${orderId}`);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 50);
+            }
+        }
+
+        // ===== RECEIPT =====
+        function openReceiptModal(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+            const dt = formatDateTime(order.created_at);
+            const items = order.items || [];
+
+            document.getElementById('receiptModalSub').textContent = `Order ${order.order_number || '#' + orderId}`;
+
+            let itemRows = '';
+            items.forEach(i => {
+                const sub = parseFloat(i.subtotal || (i.unit_price * i.quantity) || 0).toFixed(2);
+                itemRows += `<div class="receipt-row"><span>${escHtml(i.product_name||'Item')} x${i.quantity}</span><span>₱${sub}</span></div>`;
+            });
+
+            const subtotal = items.reduce((s, i) => s + parseFloat(i.subtotal || 0), 0);
+            const discount = parseFloat(order.discount_amount || 0);
+            const tax = parseFloat(order.tax_amount || 0);
+            const total = parseFloat(order.total_amount || 0);
+
+            document.getElementById('receiptContent').innerHTML = `
+                <div class="receipt-title">☕ DagTrack Coffee Shop</div>
+                <div style="text-align:center;font-size:11px;margin-bottom:8px;">Official Receipt</div>
+                <hr class="receipt-divider">
+                <div class="receipt-row"><span>Order #</span><span>${escHtml(order.order_number || String(orderId))}</span></div>
+                <div class="receipt-row"><span>Date</span><span>${dt.date}</span></div>
+                <div class="receipt-row"><span>Time</span><span>${dt.time}</span></div>
+                <div class="receipt-row"><span>Customer</span><span>${escHtml(order.customer_name||'Walk-in')}</span></div>
+                <div class="receipt-row"><span>Payment</span><span>${escHtml(order.payment_method||'Cash')}</span></div>
+                <hr class="receipt-divider">
+                ${itemRows}
+                <hr class="receipt-divider">
+                <div class="receipt-row"><span>Subtotal</span><span>₱${subtotal.toFixed(2)}</span></div>
+                ${discount > 0 ? `<div class="receipt-row"><span>Discount</span><span>-₱${discount.toFixed(2)}</span></div>` : ''}
+                ${tax > 0 ? `<div class="receipt-row"><span>Tax</span><span>₱${tax.toFixed(2)}</span></div>` : ''}
+                <hr class="receipt-divider">
+                <div class="receipt-row receipt-total"><span>TOTAL</span><span>₱${total.toFixed(2)}</span></div>
+                <hr class="receipt-divider">
+                <div style="text-align:center;font-size:11px;margin-top:8px;">Thank you for your visit! 🙏</div>
+            `;
+            openModal('receiptModal');
+        }
+
+        function printReceipt() {
+            const content = document.getElementById('receiptContent').innerHTML;
+            const w = window.open('', '_blank', 'width=400,height=600');
+            w.document.write(`<html><head><title>Receipt</title>
+            <style>
+                body{font-family:'Courier New',monospace;font-size:13px;padding:20px;max-width:360px;margin:0 auto;}
+                .receipt-row{display:flex;justify-content:space-between;margin:3px 0;}
+                .receipt-total{font-weight:bold;font-size:15px;}
+                .receipt-title{text-align:center;font-weight:bold;font-size:15px;}
+                hr{border:none;border-top:1px dashed #999;margin:8px 0;}
+            </style></head><body>${content}</body></html>`);
+            w.document.close();
+            w.print();
+        }
+
+        // ===== STATUS UPDATE =====
+        // Get status action button HTML based on current status
+        function getStatusActionButton(orderId, status) {
+            if (status === 'completed' || status === 'cancelled') {
+                return ''; // No action button for completed or cancelled orders
+            }
+            
+            if (status === 'pending') {
+                return `<button class="status-action-btn" onclick="event.stopPropagation();updateOrderStatus(${orderId}, 'preparing')">Start Preparing</button>`;
+            } else if (status === 'preparing') {
+                return `<button class="status-action-btn" onclick="event.stopPropagation();updateOrderStatus(${orderId}, 'ready')">Mark Ready</button>`;
+            } else if (status === 'ready') {
+                return `<button class="status-action-btn" onclick="event.stopPropagation();updateOrderStatus(${orderId}, 'completed')">Complete</button>`;
+            }
+            
+            return '';
+        }
+
+        // Update order status via API
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                const response = await fetch(`${API_BASE}/orders.php`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: orderId,
+                        status: newStatus
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(`Order status updated to ${newStatus}`, 'success');
+                    loadOrders(); // Reload orders to reflect the change
+                } else {
+                    showToast('Failed to update order status: ' + (data.message || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                showToast('Error connecting to server', 'error');
+            }
+        }
+
+        function openStatusModal(id, orderNum, currentStatus) {
+            document.getElementById('statusOrderId').value = id;
+            document.getElementById('statusOrderNum').value = orderNum || ('#' + id);
+            document.getElementById('statusModalSub').textContent = `Currently: ${currentStatus}`;
+            document.getElementById('statusSelect').value = currentStatus;
+            openModal('statusModal');
+        }
+
+        async function submitStatusUpdate() {
+            const id = parseInt(document.getElementById('statusOrderId').value);
+            const status = document.getElementById('statusSelect').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/orders.php`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, status })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    // Update locally
+                    const order = allOrders.find(o => o.id === id);
+                    if (order) order.status = status;
+                    closeModal('statusModal');
+                    updateStats();
+                    applyFilters();
+                    showToast(`Order status updated to "${status}"`, 'success');
+                } else {
+                    showToast('Failed to update: ' + data.message, 'error');
+                }
+            } catch (e) {
+                showToast('Connection error. Check if server is running.', 'error');
+            }
+        }
+
+        // ===== EXPORT =====
+        function openExportModal() { openModal('exportModal'); }
+
+        function exportCSV() {
+            const rangeVal = document.getElementById('exportRange').value;
+            const statusVal = document.getElementById('exportStatus').value;
+
+            let orders = [...filteredOrders];
+
+            if (rangeVal !== 'all') {
+                const now = new Date();
+                const cutoff = new Date();
+                if (rangeVal === 'today') cutoff.setHours(0,0,0,0);
+                else if (rangeVal === 'week') cutoff.setDate(now.getDate() - 7);
+                else if (rangeVal === 'month') cutoff.setMonth(now.getMonth() - 1);
+                orders = orders.filter(o => new Date(o.created_at) >= cutoff);
+            }
+
+            if (statusVal) orders = orders.filter(o => o.status === statusVal);
+
+            const headers = ['Order Number','Date','Time','Customer','Items','Payment Method','Subtotal','Discount','Tax','Total','Status'];
+            const rows = orders.map(o => {
+                const dt = formatDateTime(o.created_at);
+                return [
+                    o.order_number || o.id,
+                    dt.date, dt.time, /* Keep date and time */
+                    o.customer_name || 'Walk-in Customer',
+                    o.item_count || (o.items ? o.items.length : 0),
+                    o.payment_method || 'cash',
+                    (parseFloat(o.total_amount||0) + parseFloat(o.discount_amount||0)).toFixed(2),
+                    parseFloat(o.discount_amount||0).toFixed(2),
+                    parseFloat(o.tax_amount||0).toFixed(2),
+                    parseFloat(o.total_amount||0).toFixed(2),
+                    o.status
+                ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+            });
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dagtrack_orders_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            closeModal('exportModal');
+            showToast(`Exported ${orders.length} orders`, 'success');
+        }
+
+        // ===== MODALS =====
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+            document.addEventListener('keydown', escHandler);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function escHandler(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+            }
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+                if (e.target === overlay) overlay.classList.remove('open');
+            });
+        });
+
+        // ===== UTILS =====
+        function formatDateTime(ts) {
+            if (!ts) return { date: '—', time: '—' };
+            const d = new Date(ts.replace(' ', 'T'));
+            const date = d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+            const time = d.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', hour12: true });
+            return { date, time };
+        }
+
+        function escHtml(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('ordersTable').style.display = 'none';
+            document.getElementById('paginationBar').style.display = 'none';
+        }
+
+        function showEmpty() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('ordersTable').style.display = 'none';
+            document.getElementById('paginationBar').style.display = 'none';
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `show ${type}`;
+            setTimeout(() => { t.className = ''; }, 3500);
+        }
+
+        // ===== DARK MODE =====
+        function initDarkMode() {
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        // ===== LOGOUT =====
+
+        // ===== LOCAL PENDING ORDERS =====
+        function getLocalPendingOrdersFromStorage() {
+            try {
+                const raw = localStorage.getItem('pos_pending_orders');
+                const orders = JSON.parse(raw || '[]');
+                return Array.isArray(orders) ? orders : [];
+            } catch (e) {
+                console.error('Failed to parse local pending orders:', e);
+                return [];
+            }
+        }
+
+        function convertPendingOrderForDisplay(order) {
+            const mappedItems = (order.items || []).map(item => ({
+                product_name: item.name || item.product_name || 'Unknown',
+                quantity: item.quantity || 0,
+                unit_price: parseFloat(item.price || item.unit_price || 0),
+                subtotal: parseFloat(item.price || item.unit_price || 0) * (item.quantity || 0)
+            }));
+
+            const totalAmount = order.total_amount != null
+                ? parseFloat(order.total_amount)
+                : mappedItems.reduce((sum, item) => sum + parseFloat(item.subtotal || 0), 0);
+
+            // Keep the original created_at timestamp
+            const createdAt = order.created_at || new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+            return {
+                ...order,
+                created_at: createdAt,
+                order_number: order.order_number || `P-${order.id}`,
+                item_count: mappedItems.reduce((sum, item) => sum + (item.quantity || 0), 0),
+                items: mappedItems,
+                total_amount: totalAmount,
+                status: 'pending'
+            };
+        }
+
+        function refreshPendingOrdersInTable() {
+            if (!allOrders || allOrders.length === 0) return; // Don't refresh if allOrders hasn't been loaded yet
+
+            const localPendingOrders = getLocalPendingOrdersFromStorage().map(order => convertPendingOrderForDisplay(order));
+
+            // Remove existing pending orders from allOrders (those with P- prefix)
+            allOrders = allOrders.filter(order => !order.order_number || !order.order_number.startsWith('P-'));
+
+            // Add current pending orders
+            allOrders = [...allOrders, ...localPendingOrders];
+
+            // Update display
+            updateStats();
+            applyFilters();
+        }
+
+        function loadLocalPendingOrders() {
+            const pendingOrders = getLocalPendingOrdersFromStorage();
+            const container = document.getElementById('localPendingOrders');
+
+            if (pendingOrders.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No local pending orders</p>';
+                return;
+            }
+
+            container.innerHTML = pendingOrders.map(order => `
+                <div class="pending-order-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 10px; background: #fff;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <h4 style="margin: 0; color: #333;">${escHtml(order.customer_name)}</h4>
+                            <p style="margin: 5px 0; color: #666; font-size: 14px;">
+                                ${order.items.length} item${order.items.length !== 1 ? 's' : ''} • ₱${parseFloat(order.total_amount).toFixed(2)}
+                            </p>
+                            <small style="color: #999;">${new Date(order.created_at).toLocaleString()}</small>
+                        </div>
+                        <div>
+                            <span class="badge badge-pending">Local Pending</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <small style="color: #666;">Items: ${order.items.map(item => `${item.name} (${item.quantity})`).join(', ')}</small>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Refresh the main orders table to include any new pending orders
+            refreshPendingOrdersInTable();
+        }
+    
+
+        // Load local pending orders on page load
+        document.addEventListener('DOMContentLoaded', loadLocalPendingOrders);
+    </script>
+</body>
+</html>

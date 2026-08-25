@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DagTrack - Reports</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #F5E6D3; /* Cream */
+            --bg-secondary: #FFFFFF; /* Milk White */
+            --text-primary: #1F1F1F; /* Dark Roast Black */
+            --text-secondary: #4B2E2B; /* Espresso Brown */
+            --border-color: rgba(198, 139, 89, 0.2); /* Caramel with transparency */
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #7A4F3E 60%, #C68B59 100%); /* Espresso Brown to Caramel gradient */
+            --accent: #C68B59; /* Caramel */
+            --accent-light: #D4A574; /* Lighter Caramel */
+            --accent-hover: #A87140; /* Darker Caramel */
+            --accent-rgb: 198, 139, 89; /* RGB for accent color */
+            --card-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.1);
+            --card-shadow-hover: 0 8px 30px rgba(var(--accent-rgb), 0.15);
+            --success-bg: #e8f5ee;
+            --success-text: #1b5e20;
+            --warning-bg: #fff8e1;
+            --warning-text: #f57f17;
+            --danger-bg: #ffebee;
+            --danger-text: #c62828;
+            --info: #3498db;
+            --info-bg: #eaf6fd;
+        }
+
+        body.dark-mode {
+            --bg-primary: #4B2E2B; /* Espresso Brown */
+            --bg-secondary: #3A2A27; /* Slightly darker Espresso Brown */
+            --text-primary: #F5E6D3; /* Cream */
+            --text-secondary: #d9cdbf;
+            --border-color: rgba(var(--accent-rgb), 0.3);
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #6A4B3B 60%, #9C6F5A 100%);
+            --accent: #C68B59;
+            --accent-light: #D4A574;
+            --accent-hover: #A87140;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.3);
+            --success: #4caf85;
+            --success-bg: #1b5e20;
+            --warning: #d4a017;
+            --warning-bg: #f5f7f17;
+            --danger: #ff5555;
+            --danger-bg: #c62828;
+            --info: #6cb7ed;
+            --info-bg: #215a8a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0; /* Keep padding 0 */
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .sidebar-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-menu a .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .user-profile {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            padding-top: 15px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+        }
+
+        .user-info .role {
+            opacity: 0.8;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px; /* Keep padding 30px */
+        }
+
+        .page-header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px var(--border-color); /* Keep box-shadow */
+            transition: background-color 0.3s;
+        }
+
+        .page-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .content-box {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 10px; /* Keep border-radius */
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.3s;
+        }
+
+        .coming-soon {
+            text-align: center;
+            padding: 60px 20px;
+        } /* Keep coming soon styles */
+
+        .coming-soon h2 {
+            font-size: 32px; /* Keep font-size */
+            color: var(--accent-light);
+            margin-bottom: 15px;
+        }
+
+        .coming-soon p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px); /* Keep transform */
+            box-shadow: 0 5px 15px rgba(140,90,60,0.3);
+        }
+
+        /* Reports Styles */
+
+        .report-tabs {
+            display: flex;
+            gap: 10px; /* Keep gap */
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .report-tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent; /* Keep border-bottom */
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .report-tab-btn:hover {
+            color: var(--accent-hover);
+        }
+
+        .report-tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .report-section {
+            display: none; /* Keep display none */
+            animation: fadeIn 0.3s;
+        }
+
+        .report-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .report-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px; /* Keep border-radius */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .report-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px; /* Keep margin-bottom */
+            border-bottom: 2px solid #D2691E;
+            padding-bottom: 10px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; /* Keep gap */
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-light); /* Keep border-left */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px; /* Keep margin-bottom */
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 5px;
+        } /* Keep value styles */
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Tables */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse; /* Keep border-collapse */
+            margin-top: 20px;
+        }
+
+        .report-table thead {
+            background-color: #f9f9f9;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .report-table th {
+            padding: 15px;
+            text-align: left; /* Keep text-align left */
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .report-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .report-table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .rank {
+            font-weight: 700;
+            color: var(--accent); /* Keep color accent */
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px; /* Keep border-radius */
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-hover), var(--accent));
+            border-radius: 4px;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            padding: 20px; /* Keep padding 20px */
+            border-radius: 10px; /* Keep border-radius */
+            margin-bottom: 20px;
+            height: 300px;
+            display: flex;
+            gap: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* Adjust chart container for Chart.js canvas */
+        .chart-container {
+            position: relative;
+            display: block; /* Allow canvas to take full width/height */
+        }
+
+        .bar-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* Filters */
+        .report-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Keep flex-wrap */
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        /* KPI Cards */
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; /* Keep gap */
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow); /* Keep box-shadow */
+            border-left: 5px solid var(--accent-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .kpi-card h3 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600; /* Keep font-weight */
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .kpi-card .change {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Two Column Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px; /* Keep gap */
+            margin-top: 30px;
+        }
+
+        .chart-section {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); /* Keep box-shadow */
+        }
+
+        .chart-section h2 {
+            font-size: 18px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent-light);
+        }
+
+        .sales-chart {
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 8px;
+            padding: 20px 0;
+        }
+
+        .chart-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Keep align-items center */
+            gap: 8px;
+            min-height: 100%;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-light) 100%);
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s; /* Keep transition */
+            cursor: pointer;
+            min-height: 30px;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            filter: brightness(1.1);
+        }
+
+        .chart-value {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .chart-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .products-section h2 {
+            font-size: 18px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent-light);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+                padding: 15px;
+            }
+
+            .kpi-cards {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .kpi-card {
+                padding: 15px;
+            }
+
+            .kpi-card .value {
+                font-size: 24px; /* Keep font-size */
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .report-table {
+                font-size: 12px; /* Keep font-size */
+            }
+
+            .report-table th,
+            .report-table td {
+                padding: 8px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr; /* Keep grid-template-columns */
+            }
+
+            .sales-chart {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                margin-left: 0;
+                padding: 10px; /* Keep padding */
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .kpi-cards { /* Keep kpi cards styles */
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo/logo.png" alt="DagTrack Logo">
+            <h1>DagTrack</h1>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="products.html"><span class="icon">☕</span> Products</a></li>
+            <li><a href="inventory.html"><span class="icon">📦</span> Inventory</a></li>
+            <li><a href="orders.html"><span class="icon">📋</span> Orders</a></li>
+            <li><a href="reports.html" class="active"><span class="icon">📈</span> Reports</a></li>
+            <li><a href="team.html"><span class="icon">👥</span> Meet the Team</a></li>
+            <li><a href="settings.html"><span class="icon">⚙️</span> Settings</a></li>
+        </ul>
+
+        <div class="user-profile">
+            <div class="user-info">
+                <p id="userName">User</p>
+                <p class="role" id="userRole">User</p>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📈 Reports</h1>
+            <p>View business analytics and insights</p>
+        </div>
+
+        <!-- Report Tabs -->
+        <div class="report-tabs">
+            <button class="report-tab-btn active" onclick="switchReport('overview')">📊 Overview</button>
+            <button class="report-tab-btn" onclick="switchReport('popular')">⭐ Popular Products</button>
+            <button class="report-tab-btn" onclick="switchReport('revenue')">💰 Revenue</button>
+            <button class="report-tab-btn" onclick="switchReport('categories')">🏷️ Categories</button>
+            <button class="report-tab-btn" onclick="switchReport('customers')">👥 Top Customers</button>
+        </div>
+
+        <!-- Overview Report -->
+        <div id="overview" class="report-section active">
+            <div class="report-container">
+                <div class="report-title">📊 Sales Overview</div>
+                <div class="stats-grid" id="overviewStats">
+                    <div class="stat-card">
+                        <h3>Total Revenue</h3>
+                        <div class="value" id="totalRevenue">₱0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <div class="value" id="totalOrdersCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Items Sold</h3>
+                        <div class="value" id="totalItemsSold">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Average Order Value</h3>
+                        <div class="value" id="avgOrderValue">₱0.00</div>
+                    </div>
+                </div>
+
+                <div class="report-title">Daily Sales Trend (Last 7 Days)</div>
+                <div class="chart-container" id="dailyChart">
+                    <canvas id="dailySalesChartCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Products Report -->
+        <div id="popular" class="report-section">
+            <div class="report-container">
+                <div class="report-title">⭐ Top Selling Products</div>
+                <table class="report-table" id="popularTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Rank</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th style="width: 100px;">Units Sold</th>
+                            <th style="width: 120px;">Revenue</th>
+                            <th style="width: 150px;">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="popularTableBody">
+                        <tr>
+                            <td colspan="6" class="empty-state">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Revenue Report -->
+        <div id="revenue" class="report-section">
+            <div class="report-container">
+                <div class="report-title">💰 Revenue Analysis</div>
+                <div class="report-filters">
+                    <div class="filter-group">
+                        <label>From Date:</label>
+                        <input type="date" id="startDate" class="filter-input" onchange="loadRevenueReport()">
+                    </div>
+                    <div class="filter-group">
+                        <label>To Date:</label>
+                        <input type="date" id="endDate" class="filter-input" onchange="loadRevenueReport()">
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Period Revenue</h3>
+                        <div class="value" id="periodRevenue">₱0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Period Orders</h3>
+                        <div class="value" id="periodOrders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Highest Day</h3>
+                        <div class="value" id="highestDay">₱0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Lowest Day</h3>
+                        <div class="value" id="lowestDay">₱0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Report -->
+        <div id="categories" class="report-section">
+            <div class="report-container">
+                <div class="report-title">🏷️ Sales by Category</div>
+                <table class="report-table" id="categoriesTable">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th style="width: 100px;">Items Sold</th>
+                            <th style="width: 120px;">Revenue</th>
+                            <th style="width: 150px;">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top Customers Report -->
+        <div id="customers" class="report-section">
+            <div class="report-container">
+                <div class="report-title">👥 Top Customers</div>
+                <table class="report-table" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Rank</th>
+                            <th>Customer Name</th>
+                            <th style="width: 100px;">Orders</th>
+                            <th style="width: 120px;">Total Spent</th>
+                            <th style="width: 120px;">Avg Order Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allOrders = [];
+        let allProducts = [];
+        let dailySalesChartInstance = null; // To store Chart.js instance
+
+        function checkAuthentication() {
+            const token = localStorage.getItem('user_token');
+            const userData = localStorage.getItem('user_data');
+
+            if (!token || !userData) {
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            try {
+                const user = JSON.parse(userData);
+                document.getElementById('userName').textContent = user.fullname;
+                document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                return true;
+            } catch (error) {
+                console.error('Error parsing user data:', error);
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+        function switchReport(reportName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.report-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.report-tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(reportName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Load data for selected report
+            if (reportName === 'popular') loadPopularProductsReport();
+            if (reportName === 'revenue') loadRevenueReport();
+            if (reportName === 'categories') loadCategoriesReport();
+            if (reportName === 'customers') loadCustomersReport();
+        }
+
+        async function loadReportData() {
+            try {
+                const ordersResponse = await fetch('http://localhost/POS/orders.php');
+                const ordersData = await ordersResponse.json();
+
+                const productsResponse = await fetch('http://localhost/POS/products.php');
+                const productsData = await productsResponse.json();
+
+                if (ordersData.success) allOrders = ordersData.data || [];
+                if (productsData.success) allProducts = productsData.data || [];
+
+                loadOverviewReport();
+            } catch (error) {
+                console.error('Error loading report data:', error);
+            }
+        }
+
+        function loadOverviewReport() {
+            let totalRevenue = 0;
+            let totalItems = 0;
+            const completed = allOrders.filter(o => o.status === 'completed');
+
+            completed.forEach(order => {
+                totalRevenue += parseFloat(order.total_amount) || 0;
+                if (order.items && order.items.length > 0) {
+                    totalItems += order.items.reduce((sum, item) => sum + (parseInt(item.quantity) || 0), 0);
+                }
+            });
+
+            const avgOrder = completed.length > 0 ? totalRevenue / completed.length : 0;
+
+            document.getElementById('totalRevenue').textContent = '₱' + totalRevenue.toFixed(2);
+            document.getElementById('totalOrdersCount').textContent = completed.length;
+            document.getElementById('totalItemsSold').textContent = totalItems;
+            document.getElementById('avgOrderValue').textContent = '₱' + avgOrder.toFixed(2);
+
+            drawDailySalesChart();
+        }
+
+        function drawDailySalesChart() {
+            const dailyData = {};
+            const today = new Date();
+
+            // Initialize last 7 days
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                dailyData[dateStr] = 0;
+            }
+
+            // Aggregate sales by date
+            allOrders.forEach(order => {
+                if (order.status === 'completed') {
+                    const dateStr = order.created_at.split(' ')[0];
+                    if (dailyData.hasOwnProperty(dateStr)) {
+                        dailyData[dateStr] += parseFloat(order.total_amount) || 0;
+                    }
+                }
+            });
+
+            const dates = Object.keys(dailyData);
+            const values = Object.values(dailyData);
+            const maxValue = Math.max(...values, 1);
+
+            const ctx = document.getElementById('dailySalesChartCanvas').getContext('2d');
+
+            if (dailySalesChartInstance) {
+                dailySalesChartInstance.destroy(); // Destroy existing chart before creating a new one
+            }
+
+            dailySalesChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates.map(date => new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Daily Revenue',
+                        data: values,
+                        borderColor: 'rgb(var(--accent-rgb))', // Use accent color for the line
+                        backgroundColor: 'rgba(var(--accent-rgb), 0.2)', // Light fill under the line
+                        tension: 0.3, // Smooth curves
+                        fill: true,
+                        pointBackgroundColor: 'rgb(var(--accent-rgb))',
+                        pointBorderColor: 'var(--bg-secondary)',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    return `₱${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date',
+                                color: 'var(--text-secondary)'
+                            },
+                            ticks: {
+                                color: 'var(--text-secondary)'
+                            },
+                            grid: {
+                                color: 'var(--border-color)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Revenue (₱)',
+                                color: 'var(--text-secondary)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₱' + value.toFixed(2);
+                                },
+                                color: 'var(--text-secondary)'
+                            },
+                            grid: {
+                                color: 'var(--border-color)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadPopularProductsReport() {
+            const productSales = {};
+
+            allOrders.forEach(order => {
+                if (order.status === 'completed' && order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        const productId = item.product_id;
+                        if (!productSales[productId]) {
+                            productSales[productId] = { quantity: 0, revenue: 0, product: null };
+                        }
+                        productSales[productId].quantity += parseInt(item.quantity) || 0;
+                        productSales[productId].revenue += parseFloat(item.subtotal) || 0;
+                    });
+                }
+            });
+
+            const topProducts = Object.entries(productSales)
+                .map(([id, data]) => {
+                    const product = allProducts.find(p => p.id == id);
+                    return { ...data, product, id };
+                })
+                .sort((a, b) => b.quantity - a.quantity)
+                .slice(0, 10);
+
+            const totalRevenue = topProducts.reduce((sum, p) => sum + p.revenue, 0);
+
+            const tableHTML = topProducts.map((item, index) => {
+                const percentage = totalRevenue > 0 ? (item.revenue / totalRevenue) * 100 : 0;
+                return `
+                    <tr>
+                        <td class="rank">#${index + 1}</td>
+                        <td>${item.product?.name || 'Unknown'}</td>
+                        <td>${item.product?.category || 'N/A'}</td>
+                        <td>${item.quantity}</td>
+                        <td>₱${item.revenue.toFixed(2)}</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <small>${percentage.toFixed(1)}%</small>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('popularTableBody').innerHTML = tableHTML || '<tr><td colspan="6" class="empty-state">No sales data</td></tr>';
+        }
+
+        function loadRevenueReport() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            let filtered = allOrders.filter(o => o.status === 'completed');
+
+            if (startDate) filtered = filtered.filter(o => o.created_at.split(' ')[0] >= startDate);
+            if (endDate) filtered = filtered.filter(o => o.created_at.split(' ')[0] <= endDate);
+
+            let totalRevenue = 0;
+            let highestDay = 0;
+            let lowestDay = Infinity;
+            const dailySales = {};
+
+            filtered.forEach(order => {
+                const dateStr = order.created_at.split(' ')[0];
+                const amount = parseFloat(order.total_amount) || 0;
+                totalRevenue += amount;
+
+                if (!dailySales[dateStr]) dailySales[dateStr] = 0;
+                dailySales[dateStr] += amount;
+            });
+
+            Object.values(dailySales).forEach(amount => {
+                if (amount > highestDay) highestDay = amount;
+                if (amount < lowestDay) lowestDay = amount;
+            });
+
+            if (lowestDay === Infinity) lowestDay = 0;
+
+            document.getElementById('periodRevenue').textContent = '₱' + totalRevenue.toFixed(2);
+            document.getElementById('periodOrders').textContent = filtered.length;
+            document.getElementById('highestDay').textContent = '₱' + highestDay.toFixed(2);
+            document.getElementById('lowestDay').textContent = '₱' + lowestDay.toFixed(2);
+        }
+
+        function loadCategoriesReport() {
+            const categorySales = {};
+
+            allOrders.forEach(order => {
+                if (order.status === 'completed' && order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        const product = allProducts.find(p => p.id == item.product_id);
+                        if (product) {
+                            const category = product.category;
+                            if (!categorySales[category]) {
+                                categorySales[category] = { quantity: 0, revenue: 0 };
+                            }
+                            categorySales[category].quantity += parseInt(item.quantity) || 0;
+                            categorySales[category].revenue += parseFloat(item.subtotal) || 0;
+                        }
+                    });
+                }
+            });
+
+            const sorted = Object.entries(categorySales)
+                .map(([name, data]) => ({ name, ...data }))
+                .sort((a, b) => b.revenue - a.revenue);
+
+            const totalRevenue = sorted.reduce((sum, c) => sum + c.revenue, 0);
+
+            const tableHTML = sorted.map(item => {
+                const percentage = totalRevenue > 0 ? (item.revenue / totalRevenue) * 100 : 0;
+                return `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>₱${item.revenue.toFixed(2)}</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <small>${percentage.toFixed(1)}%</small>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('categoriesTableBody').innerHTML = tableHTML || '<tr><td colspan="4" class="empty-state">No data available</td></tr>';
+        }
+
+        function loadCustomersReport() {
+            const customerData = {};
+
+            allOrders.forEach(order => {
+                if (order.status === 'completed') {
+                    const customer = order.customer_name || 'Walk-in Customer';
+                    if (!customerData[customer]) {
+                        customerData[customer] = { orders: 0, total: 0 };
+                    }
+                    customerData[customer].orders++;
+                    customerData[customer].total += parseFloat(order.total_amount) || 0;
+                }
+            });
+
+            const topCustomers = Object.entries(customerData)
+                .map(([name, data]) => ({
+                    name,
+                    ...data,
+                    avgOrder: data.total / data.orders
+                }))
+                .sort((a, b) => b.total - a.total)
+                .slice(0, 10);
+
+            const tableHTML = topCustomers.map((item, index) => `
+                <tr>
+                    <td class="rank">#${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td>${item.orders}</td>
+                    <td>₱${item.total.toFixed(2)}</td>
+                    <td>₱${item.avgOrder.toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('customersTableBody').innerHTML = tableHTML || '<tr><td colspan="5" class="empty-state">No customer data</td></tr>';
+        }
+
+        // Dark Mode Toggle
+        function initDarkMode() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+            if (checkAuthentication()) {
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.removeItem('user_token');
+                        localStorage.removeItem('user_data');
+                        window.location.href = 'login.html';
+                    }
+                });
+
+                loadReportData();
+                
+                // Set date inputs to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('startDate').value = today;
+                document.getElementById('endDate').value = today;
+            }
+        });
+    </script>
+</body>
+</html>

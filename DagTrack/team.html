@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meet the Team - DagTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F5E6D3; /* Cream */
+            --bg-secondary: #FFFFFF; /* Milk White */
+            --text-primary: #1F1F1F; /* Dark Roast Black */
+            --text-secondary: #4B2E2B; /* Espresso Brown */
+            --border-color: rgba(198, 139, 89, 0.2); /* Caramel with transparency */
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #7A4F3E 60%, #C68B59 100%); /* Espresso Brown to Caramel gradient */
+            --accent: #C68B59; /* Caramel */
+            --accent-light: #D4A574; /* Lighter Caramel */
+            --accent-hover: #A87140; /* Darker Caramel */
+            --accent-rgb: 198, 139, 89; /* RGB for accent color */
+            --card-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.1);
+            --card-shadow-hover: 0 8px 30px rgba(var(--accent-rgb), 0.15);
+        }
+
+        body.dark-mode {
+            --bg-primary: #4B2E2B; /* Espresso Brown */
+            --bg-secondary: #3A2A27; /* Slightly darker Espresso Brown */
+            --text-primary: #F5E6D3; /* Cream */
+            --text-secondary: #d9cdbf;
+            --border-color: rgba(var(--accent-rgb), 0.3);
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #6A4B3B 60%, #9C6F5A 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .sidebar-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-menu a .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .user-profile {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            padding-top: 15px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+        }
+
+        .user-info .role {
+            opacity: 0.8;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.3s, box-shadow 0.3s;
+            border-left: 4px solid var(--accent);
+        }
+
+        .header-top h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            color: var(--accent);
+            margin: 0;
+        }
+
+        /* Team Section */
+        .team-container {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            padding: 40px 30px;
+            margin-bottom: 30px;
+        }
+
+        .team-intro {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .team-intro h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 42px;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .team-intro p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .team-card {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--accent);
+        }
+
+        .team-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            object-fit: cover;
+            border: 4px solid var(--accent);
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            overflow: hidden;
+        }
+
+        .team-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-name {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .team-role {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .team-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .team-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: rgba(198, 139, 89, 0.1);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+        }
+
+        /* Message Alerts */
+        .message {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                padding: 15px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .header-top h1 {
+                font-size: 24px;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+            }
+
+            .team-intro h2 {
+                font-size: 32px;
+            }
+
+            .team-container {
+                padding: 20px 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                height: auto;
+                max-height: 60px;
+                overflow: hidden;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+                margin-top: 60px;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .team-intro h2 {
+                font-size: 24px;
+            }
+
+            .header-top h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo/logo.png" alt="DagTrack Logo">
+            <h1>DagTrack</h1>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="products.html"><span class="icon">☕</span> Products</a></li>
+            <li><a href="inventory.html"><span class="icon">📦</span> Inventory</a></li>
+            <li><a href="orders.html"><span class="icon">📋</span> Orders</a></li>
+            <li><a href="reports.html"><span class="icon">📈</span> Reports</a></li>
+            <li><a href="team.html" class="active"><span class="icon">👥</span> Meet the Team</a></li>
+            <li><a href="settings.html"><span class="icon">⚙️</span> Settings</a></li>
+        </ul>
+
+        <div class="user-profile">
+            <div class="user-info">
+                <p id="userName">Loading...</p>
+                <p class="role" id="userRole">User</p>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header-top">
+            <div>
+                <h1>Meet Our Team</h1>
+            </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- Team Container -->
+        <div class="team-container">
+            <div class="team-intro">
+                <h2>Meet the Talented Team</h2>
+                <p>Bringing expertise and passion to deliver the best POS solution for DagKopi Coffee Shop</p>
+            </div>
+
+            <div class="team-grid">
+                <!-- Team Member 1 -->
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="logo/member2.jpeg" alt="Jayvy Noel" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>JN</span>'">
+                    </div>
+                    <h3 class="team-name">Jayvy Noel</h3>
+                    <p class="team-role">Project Leader</p>
+                    <p class="team-description">Oversees the entire project lifecycle, ensuring smooth execution and team coordination throughout development.</p>
+                    <div class="team-skills">
+                        <span class="skill-tag">Leadership</span>
+                        <span class="skill-tag">Planning</span>
+                        <span class="skill-tag">Coordination</span>
+                    </div>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="logo/member3.jpeg" alt="Coby Blyze" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>CB</span>'">
+                    </div>
+                    <h3 class="team-name">Coby Blyze</h3>
+                    <p class="team-role">System Analyst</p>
+                    <p class="team-description">Focuses on requirements analysis and solutions architecture to ensure the system meets all business needs.</p>
+                    <div class="team-skills">
+                        <span class="skill-tag">Analysis</span>
+                        <span class="skill-tag">Requirements</span>
+                        <span class="skill-tag">Documentation</span>
+                    </div>
+                </div>
+
+                <!-- Team Member 3 -->
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="logo/member1.jpeg" alt="Reven John" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>RJ</span>'">
+                    </div>
+                    <h3 class="team-name">Reven John</h3>
+                    <p class="team-role">Full Stack Developer</p>
+                    <p class="team-description">Implements the web-based application features, bringing the design and requirements to life with clean, efficient code.</p>
+                    <div class="team-skills">
+                        <span class="skill-tag">PHP</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">Database</span>
+                    </div>
+                </div>
+
+                <!-- Team Member 4 -->
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img src="logo/member.jpeg" alt="Jhon Carl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>JC</span>'">
+                    </div>
+                    <h3 class="team-name">Jhon Carl</h3>
+                    <p class="team-role">UI/UX Designer</p>
+                    <p class="team-description">Crafts user-friendly interfaces and experiences, ensuring the system is intuitive and visually appealing.</p>
+                    <div class="team-skills">
+                        <span class="skill-tag">UI Design</span>
+                        <span class="skill-tag">UX Research</span>
+                        <span class="skill-tag">Prototyping</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load user info from localStorage
+        function loadUserInfo() {
+            const userData = JSON.parse(localStorage.getItem('user_data')) || {};
+            document.getElementById('userName').textContent = userData.fullname || 'User';
+            document.getElementById('userRole').textContent = userData.role || 'User';
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('user_token');
+                localStorage.removeItem('user_data');
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            loadUserInfo();
+        });
+    </script>
+</body>
+</html>

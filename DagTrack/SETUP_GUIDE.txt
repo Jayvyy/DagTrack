@@ -1,0 +1,320 @@
+# Coffee Shop POS System - Setup Guide
+
+## 📁 Files Created
+
+1. **login.html** - User login page
+2. **signup.html** - New user registration page
+3. **dashboard.html** - Main dashboard
+4. **products.html** - Product management interface
+5. **config.php** - Database configuration and helper functions
+6. **login.php** - Login API endpoint
+7. **signup.php** - Signup API endpoint
+8. **products.php** - Products API endpoint (CRUD operations)
+9. **database.sql** - Database schema and sample data
+
+---
+
+## 🚀 Step-by-Step Setup
+
+### Step 1: Install XAMPP (if not already installed)
+- Download from: https://www.apachefriends.org/
+- Install on your Windows machine
+- Start XAMPP and enable Apache and MySQL
+
+### Step 2: Copy Files to XAMPP Directory
+- Navigate to: `C:\xampp\htdocs\`
+- Create a new folder: `POS`
+- Copy all files into the `POS` folder
+
+**Files to copy:**
+- HTML: login.html, signup.html, dashboard.html, products.html, inventory.html, orders.html, reports.html, settings.html
+- PHP: login.php, signup.php, config.php, products.php
+- Database: database.sql
+
+**Result:** Your files will be at `C:\xampp\htdocs\POS\`
+
+### Step 3: Create Database
+1. Open your browser and go to: `http://localhost/phpmyadmin`
+2. Click on the **SQL** tab (top menu)
+3. Open `database.sql` file:
+   - Click "Choose File" → Select `database.sql` from your POS folder
+   - Click "Go"
+4. **Alternative (Manual):**
+   - Copy the entire contents of `database.sql`
+   - Paste into the SQL tab in phpMyAdmin
+   - Click "Go"
+
+### Step 3B: Fix Database (If you have existing database with old schema)
+If you already have a `pos_db` database from an earlier version:
+1. Open your browser and go to: `http://localhost/POS/migrate_database.php`
+2. This will automatically fix the orders table to support walk-in customers
+3. You should see "Migration completed successfully"
+
+### Step 4: Update Database Credentials (if needed)
+Edit `config.php` ipos_db');         // Database name (note: updated to pos_db)
+```php
+define('DB_HOST', 'localhost');      // Your database host
+define('DB_USER', 'root');           // MySQL username
+define('DB_PASS', '');               // MySQL password (usually empty for XAMPP)
+define('DB_NAME', 'coffee_pos');     // Database name
+```
+
+### Step 5: Test Your System
+1. Open browser and go to: `    `
+2. Try signing up with:
+   - Full Name: Test User
+   - Email: test@example.com
+   - Role: Cashier
+   - Password: TestPassword123
+3. After signup, you should be redirected to login.html
+
+---
+
+## 🔑 Default Test Credentials
+
+After database setup, you can login with:
+```
+Email: admin@coffeeshop.com
+Password: You'll need to set this or use the signup form
+```
+
+---
+
+## 📊 Database Structure
+
+### Users Table
+- Stores staff accounts with roles: admin, cashier, barista, supervisor
+- Passwords are hashed using bcrypt
+
+### Categories Table
+- Menu item categories (Coffee, Tea, Pastries, etc.)
+
+### Products Table
+- Individual menu items with prices and stock levels
+
+### Orders Table
+- Transaction records
+
+### Order Items Table
+- Items contained in each order
+
+### Transactions Table
+- Payment details for each order
+
+### Settings Table
+- Business configuration (shop name, phone, tax rate, currency)
+
+---
+
+## 🔐 Security Features
+
+✅ Password hashing with bcrypt  
+✅ SQL injection prevention (prepared statements)  
+✅ Input validation and sanitization  
+✅ Email format validation  
+✅ Strong password requirements  
+✅ CORS headers for API access  
+✅ JWT token generation for session management  
+
+---
+
+## � API Endpoints
+
+### Authentication
+
+#### Login
+```
+POST http://localhost/POS/login.php
+Content-Type: application/json
+
+{
+    "email": "user@example.com",
+    "password": "password123"
+}
+```
+
+#### Signup
+```
+POST http://localhost/POS/signup.php
+Content-Type: application/json
+
+{
+    "fullname": "John Doe",
+    "email": "john@example.com",
+    "role": "cashier",
+    "password": "SecurePassword123"
+}
+```
+
+### Products Management
+
+#### Get All Products
+```
+GET http://localhost/POS/products.php
+```
+
+**Response:**
+```json
+{
+    "success": true,
+    "message": "Products retrieved successfully",
+    "data": [
+        {
+            "id": 1,
+            "name": "Espresso",
+            "category": "Coffee",
+            "price": "3.50",
+            "stock": 50,
+            "description": "Strong single shot of espresso",
+            "image_url": null,
+            "status": "active"
+        }
+    ]
+}
+```
+
+#### Add New Product
+```
+POST http://localhost/POS/products.php
+Content-Type: application/json
+
+{
+    "name": "Latte",
+    "category": "Coffee",
+    "price": 5.00,
+    "stock": 30,
+    "dFeatures Implemented
+
+✅ **User Authentication**
+- Login and signup with JWT tokens
+- Password hashing with bcrypt
+- User roles (admin, cashier, barista, supervisor)
+
+✅ **Product Management**
+- Add, edit, delete products
+- Track inventory/stock levels
+- Categorize products
+- Search functionality
+- Product images support
+
+✅ **Database**
+- Pre-populated with sample products
+- Complete schema for orders, inventory, users
+- Audit logs for inventory changes
+- Transaction tracking
+
+---
+
+## 🎯 Next Steps
+
+After successful setup:
+1. ✅ Products management (COMPLETED)
+2. Create inventory management interface
+3. Create point-of-sale (sales) interface
+4. Create orders management interface
+5. Add reporting and analytics features
+6. Create user management admin panel
+7. Add settings management
+8. Implement dashboard with statistics
+
+---
+
+## 💡 Tips
+
+- Store user token in localStorage for session management
+- Clear localStorage on logout
+- Token expires in 7 days from login
+- Use the search feature to quickly find products
+- Stock levels are tracked in real-time
+- Edit modal makes bulk updates easy
+- Products default to "active" status
+
+---
+
+## 📝 Default Sample Data
+
+After running database.sql, you get:
+
+**Admin User:**
+- Email: admin@coffeeshop.com
+- Password: admin123
+- Role: Admin
+
+**Sample Products (14 products):**
+- Coffee (5): Espresso, Americano, Latte, Cappuccino, Macchiato
+- Tea (3): Green Tea, Black Tea, Oolong Tea
+- Pastries (2): Croissant, Blueberry Muffin
+- Desserts (2): Chocolate Cake, Cheesecake
+- Beverages (2): Iced Coffee, Smoothie
+
+---
+
+## 📝 Notes
+
+- All timestamps are automatically managed by MySQL
+- Passwords are never returned in API responses
+- User data is stored in localStorage for frontend use
+- Products are sorted by creation date (newest first)
+- Stock status shows: In Stock, Low Stock, Out of Stock
+- All forms validate input on both client and server side
+
+---
+
+## 🐛 Troubleshooting
+
+### Error: "Database connection failed"
+- Make sure MySQL is running in XAMPP
+- Verify credentials in `config.php`
+- Check database name is `pos_db`
+
+### Error: "Cannot add product"
+- Make sure products table exists (run database.sql)
+- Check product name is unique
+- Verify all required fields are provided
+
+### Error: "Access Denied"
+- Make sure your MySQL user is 'root' with no password
+- Or update credentials in `config.php`
+
+### CORS Error in Console
+- CORS headers are already included in PHP files
+- Make sure you're accessing via http://localhost/POS/
+
+### Products not loading
+- Check browser console for errors
+- Verify database connection is working
+- Make sure products.php has proper permissions
+
+---
+
+## 🎯 Next Steps
+
+After successful setup:
+1. Create a dashboard.html (referenced in redirects)
+2. Create admin panel for managing products
+3. Create point-of-sale interface
+4. Add inventory management
+5. Add reporting features
+
+---
+
+## 💡 Tips
+
+- Store user token in localStorage for session management
+- Clear localStorage on logout
+- Implement token refresh for long sessions
+- Add password reset functionality
+- Create admin dashboard for user management
+
+---
+
+## 📝 Notes
+
+- All timestamps are automatically managed by MySQL
+- Passwords are never returned in API responses
+- User data is stored in localStorage for frontend use
+- Token expires in 7 days
+
+---
+
+**Need help? Check the PHP files for detailed comments and error handling!**

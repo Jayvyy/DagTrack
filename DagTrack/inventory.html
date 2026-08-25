@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DagTrack - Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F5E6D3; /* Cream */
+            --bg-secondary: #FFFFFF; /* Milk White */
+            --text-primary: #1F1F1F; /* Dark Roast Black */
+            --text-secondary: #4B2E2B; /* Espresso Brown */
+            --border-color: rgba(198, 139, 89, 0.2); /* Caramel with transparency */
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #7A4F3E 60%, #C68B59 100%); /* Espresso Brown to Caramel gradient */
+            --accent: #C68B59; /* Caramel */
+            --accent-light: #D4A574; /* Lighter Caramel */
+            --accent-hover: #A87140; /* Darker Caramel */
+            --accent-rgb: 198, 139, 89; /* RGB for accent color */
+            --card-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.1);
+            --card-shadow-hover: 0 8px 30px rgba(var(--accent-rgb), 0.15);
+            --success-bg: #e8f5ee;
+            --success-text: #1b5e20;
+            --warning-bg: #fff8e1;
+            --warning-text: #f57f17;
+            --danger-bg: #ffebee;
+            --danger-text: #c62828;
+            --info: #3498db;
+            --info-bg: #eaf6fd;
+        }
+
+        body.dark-mode {
+            --bg-primary: #4B2E2B; /* Espresso Brown */
+            --bg-secondary: #3A2A27; /* Slightly darker Espresso Brown */
+            --text-primary: #F5E6D3; /* Cream */
+            --text-secondary: #d9cdbf;
+            --border-color: rgba(var(--accent-rgb), 0.3);
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #6A4B3B 60%, #9C6F5A 100%);
+            --accent: #C68B59;
+            --accent-light: #D4A574;
+            --accent-hover: #A87140;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.3);
+            --success: #4caf85;
+            --success-bg: #1b5e20;
+            --warning: #d4a017;
+            --warning-bg: #f5f7f17;
+            --danger: #ff5555;
+            --danger-bg: #c62828;
+            --info: #6cb7ed;
+            --info-bg: #215a8a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0; /* Keep padding 0 */
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .sidebar-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-menu a .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .user-profile {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            padding-top: 15px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 3px 0;
+        }
+
+        .user-info .role {
+            opacity: 0.8;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px; /* Keep padding 20px */
+            background-color: var(--bg-primary);
+        }
+
+        .page-header {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.3s; /* Keep transition */
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .page-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            color: var(--accent);
+            margin: 0 0 5px 0;
+            font-weight: 600;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .content-box {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px; /* Keep border-radius */
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.3s;
+        }
+
+        .coming-soon {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .coming-soon h2 {
+            font-size: 32px; /* Keep font-size */
+            color: var(--accent-light);
+            margin-bottom: 15px;
+        }
+
+        .coming-soon p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px); /* Keep transform */
+            box-shadow: 0 5px 15px rgba(140,90,60,0.3);
+        }
+
+        /* Inventory Table Styles */
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px; /* Keep margin-top */
+        }
+
+        .inventory-table thead {
+            background-color: var(--table-header-bg, #f9f9f9);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .inventory-table th {
+            padding: 15px;
+            text-align: left; /* Keep text-align left */
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .inventory-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color); /* Keep border-bottom */
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .inventory-table tbody tr:hover {
+            background-color: var(--table-header-bg, #f9f9f9);
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px; /* Keep margin-bottom */
+            flex-wrap: wrap;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px; /* Keep border-radius */
+            font-size: 14px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .filter-input {
+            min-width: 200px;
+        }
+
+        .filter-select {
+            min-width: 150px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; /* Keep gap */
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); /* Keep box-shadow */
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px; /* Keep margin-bottom */
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .empty-inventory {
+            text-align: center; /* Keep text-align center */
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-inventory p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        } /* Keep empty inventory p styles */
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo/logo.png" alt="DagTrack Logo">
+            <h1>DagTrack</h1>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="products.html"><span class="icon">☕</span> Products</a></li>
+            <li><a href="inventory.html" class="active"><span class="icon">📦</span> Inventory</a></li>
+            <li><a href="orders.html"><span class="icon">📋</span> Orders</a></li>
+            <li><a href="reports.html"><span class="icon">📈</span> Reports</a></li>
+            <li><a href="team.html"><span class="icon">👥</span> Meet the Team</a></li>
+            <li><a href="settings.html"><span class="icon">⚙️</span> Settings</a></li>
+        </ul>
+
+        <div class="user-profile">
+            <div class="user-info">
+                <p id="userName">User</p>
+                <p class="role" id="userRole">Role</p>
+            </div>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📦 Inventory</h1>
+            <p>Track and manage your product stock</p>
+        </div>
+
+        <!-- Stock Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <div class="value" id="totalProducts">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Stock</h3>
+                <div class="value" id="totalStock">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Low Stock Items</h3>
+                <div class="value" id="lowStockCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Out of Stock</h3>
+                <div class="value" id="outOfStockCount">0</div>
+            </div>
+        </div>
+
+        <div class="content-box">
+            <!-- Filters -->
+            <div class="filters">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Search by product name...">
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+                <select class="filter-select" id="stockStatusFilter">
+                    <option value="">All Status</option>
+                    <option value="high">High Stock</option>
+                    <option value="low">Low Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+
+            <!-- Inventory Table -->
+            <table class="inventory-table" id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Current Stock</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px;">
+                            <p>Loading inventory...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+
+        function checkAuthentication() {
+            const token = localStorage.getItem('user_token');
+            const userData = localStorage.getItem('user_data');
+
+            if (!token || !userData) {
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            try {
+                const user = JSON.parse(userData);
+                document.getElementById('userName').textContent = user.fullname;
+                document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                return true;
+            } catch (error) {
+                console.error('Error parsing user data:', error);
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+        async function loadInventory() {
+            try {
+                const response = await fetch('http://localhost/POS/products.php');
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    allProducts = data.data;
+                    displayInventory(allProducts);
+                    updateStatistics();
+                    populateFilters();
+                } else {
+                    showEmptyInventory();
+                }
+            } catch (error) {
+                console.error('Error loading inventory:', error);
+                showEmptyInventory();
+            }
+        }
+
+        function displayInventory(products) {
+            const tbody = document.getElementById('inventoryTableBody');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-inventory">
+                            <p>No products found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = products.map(product => {
+                const stock = parseInt(product.stock);
+                let statusClass = 'high';
+                let statusText = 'In Stock';
+
+                if (stock === 0) {
+                    statusClass = 'critical';
+                    statusText = 'Out of Stock';
+                } else if (stock <= 10) {
+                    statusClass = 'low';
+                    statusText = 'Low Stock';
+                }
+
+                return `
+                    <tr>
+                        <td><strong>${product.name}</strong></td>
+                        <td>${product.category}</td>
+                        <td>₱${parseFloat(product.price).toFixed(2)}</td>
+                        <td>${stock} units</td>
+                        <td><span class="stock-level ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics() {
+            let totalStock = 0;
+            let lowStockCount = 0;
+            let outOfStockCount = 0;
+
+            allProducts.forEach(product => {
+                const stock = parseInt(product.stock);
+                totalStock += stock;
+                
+                if (stock === 0) {
+                    outOfStockCount++;
+                } else if (stock <= 10) {
+                    lowStockCount++;
+                }
+            });
+
+            document.getElementById('totalProducts').textContent = allProducts.length;
+            document.getElementById('totalStock').textContent = totalStock;
+            document.getElementById('lowStockCount').textContent = lowStockCount;
+            document.getElementById('outOfStockCount').textContent = outOfStockCount;
+        }
+
+        function populateFilters() {
+            const categories = [...new Set(allProducts.map(p => p.category))];
+            const categoryFilter = document.getElementById('categoryFilter');
+            
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categoryFilter.appendChild(option);
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedCategory = document.getElementById('categoryFilter').value;
+            const selectedStatus = document.getElementById('stockStatusFilter').value;
+
+            const filtered = allProducts.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+                const matchesCategory = !selectedCategory || product.category === selectedCategory;
+                
+                let matchesStatus = true;
+                if (selectedStatus) {
+                    const stock = parseInt(product.stock);
+                    if (selectedStatus === 'high') matchesStatus = stock > 10;
+                    if (selectedStatus === 'low') matchesStatus = stock > 0 && stock <= 10;
+                    if (selectedStatus === 'out') matchesStatus = stock === 0;
+                }
+
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            displayInventory(filtered);
+        }
+
+        function showEmptyInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-inventory">
+                        <p>No inventory data available</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Dark Mode Toggle
+        function initDarkMode() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // Check authentication and load data
+        window.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+            if (checkAuthentication()) {
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.removeItem('user_token');
+                        localStorage.removeItem('user_data');
+                        window.location.href = 'login.html';
+                    }
+                });
+
+                loadInventory();
+                
+                // Add filter event listeners
+                document.getElementById('searchInput').addEventListener('keyup', applyFilters);
+                document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+                document.getElementById('stockStatusFilter').addEventListener('change', applyFilters);
+            }
+        });
+    </script>
+</body>
+</html>     if (checkAuthentication()) {
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.removeItem('user_token');
+                        localStorage.removeItem('user_data');
+                        window.location.href = 'login.html';
+                    }
+                });
+
+                loadInventory();
+                
+                // Add filter event listeners
+                document.getElementById('searchInput').addEventListener('keyup', applyFilters);
+                document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+                document.getElementById('stockStatusFilter').addEventListener('change', applyFilters);
+            }
+        });
+    </script>
+</body>
+</html>

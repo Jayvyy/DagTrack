@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DagTrack - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+        :root {
+            --bg-primary: #F5E6D3; /* Cream */
+            --bg-secondary: #FFFFFF; /* Milk White */
+            --text-primary: #1F1F1F; /* Dark Roast Black */
+            --text-secondary: #4B2E2B; /* Espresso Brown */
+            --border-color: rgba(198, 139, 89, 0.2); /* Caramel with transparency */
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #7A4F3E 60%, #C68B59 100%); /* Espresso Brown to Caramel gradient */
+            --accent: #C68B59; /* Caramel */
+            --accent-light: #D4A574; /* Lighter Caramel */
+            --accent-hover: #A87140; /* Darker Caramel */
+            --accent-rgb: 198, 139, 89; /* RGB for accent color */
+            --card-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.1);
+            --card-shadow-hover: 0 8px 30px rgba(var(--accent-rgb), 0.15);
+            --success-bg: #e8f5ee;
+            --success-text: #1b5e20;
+            --warning-bg: #fff8e1;
+            --warning-text: #f57f17;
+            --danger-bg: #ffebee;
+            --danger-text: #c62828;
+            --info: #3498db;
+            --info-bg: #eaf6fd;
+        }
+
+        body.dark-mode {
+            --bg-primary: #4B2E2B; /* Espresso Brown */
+            --bg-secondary: #3A2A27; /* Slightly darker Espresso Brown */
+            --text-primary: #F5E6D3; /* Cream */
+            --text-secondary: #d9cdbf;
+            --border-color: rgba(var(--accent-rgb), 0.3);
+            --sidebar-bg: linear-gradient(160deg, #4B2E2B 0%, #6A4B3B 60%, #9C6F5A 100%);
+            --accent: #C68B59;
+            --accent-light: #D4A574;
+            --accent-hover: #A87140;
+            --card-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.3);
+            --success: #4caf85;
+            --success-bg: #1b5e20;
+            --warning: #d4a017;
+            --warning-bg: #f5f7f17;
+            --danger: #ff5555;
+            --danger-bg: #c62828;
+            --info: #6cb7ed;
+            --info-bg: #215a8a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            display: flex;
+            gap: 40px;
+            max-width: 1000px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .login-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .login-left-content {
+            text-align: center;
+        }
+
+        .logo-large {
+            font-family: 'DM Serif Display', serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .tagline {
+            font-size: 24px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .description {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+
+        .login-right {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 45px;
+            transition: box-shadow 0.3s;
+        }
+
+        .login-right:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            font-size: 28px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s, background-color 0.3s;
+            background-color: #f5f5f5;
+            color: var(--text-primary);
+        }
+
+        body.dark-mode input[type="email"],
+        body.dark-mode input[type="password"] {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent-light);
+            background-color: var(--bg-secondary);
+            box-shadow: 0 0 0 3px rgba(198, 139, 89, 0.1);
+        }
+
+        .form-group.error input {
+            border-color: #e74c3c;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0 20px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .remember-forgot input[type="checkbox"] {
+            margin-right: 5px;
+            cursor: pointer;
+        }
+
+        .remember-forgot a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .remember-forgot a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(var(--accent-rgb), 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .signup-link {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .signup-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .login-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            max-height: 500px;
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .login-right {
+                padding: 30px;
+                max-width: 400px;
+                width: 100%;
+            }
+
+            .logo-large {
+                font-size: 42px;
+            }
+
+            .tagline {
+                font-size: 20px;
+            }
+
+            .login-image {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Left Section -->
+        <div class="login-left">
+            <div class="login-left-content">
+                <div class="logo-large">DagTrack</div>
+                <div class="tagline">Explore the things you love.</div>
+                <div class="description">Streamlined coffee shop management at your fingertips.</div>
+            </div>
+            <img src="logo/loigin.jpg" alt="DagTrack" class="login-image">
+        </div>
+
+        <!-- Right Section (Login Form) -->
+        <div class="login-right">
+            <div class="login-header">
+                <h2>Login</h2>
+                <p>Welcome back to DagTrack</p>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email or Username</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                    <span class="error-message">Please enter a valid email</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    <span class="error-message">Password is required</span>
+                </div>
+
+                <div class="remember-forgot">
+                    <label style="margin-bottom: 0; display: flex; align-items: center;">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span style="margin-left: 5px;">Remember me</span>
+                    </label>
+                    <a href="#forgot-password">Forgot password?</a>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="g-recaptcha" data-sitekey="6LfAydgsAAAAAH4BN750KJfIbQkXMKpmj8Lo111a"></div>
+                </div>
+
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Sign up here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const messageDiv = document.getElementById('message');
+
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Clear previous messages
+            messageDiv.classList.remove('success', 'error');
+            messageDiv.style.display = 'none';
+
+            // Get form values
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Basic validation
+            if (!email || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Check reCAPTCHA response
+            const recaptchaResponse = grecaptcha.getResponse();
+            if (!recaptchaResponse) {
+                showMessage('Please complete the reCAPTCHA verification', 'error');
+                return;
+            }
+
+            // Prepare data for backend
+            const loginData = {
+                email: email,
+                password: password,
+                remember: document.getElementById('remember').checked,
+                'g-recaptcha-response': recaptchaResponse
+            };
+
+            try {
+                const response = await fetch('http://localhost/POS/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Login successful! Redirecting...', 'success');
+                    localStorage.setItem('user_token', result.data.token);
+                    localStorage.setItem('user_data', JSON.stringify(result.data.user));
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    showMessage(result.message || 'Login failed', 'error');
+                }
+
+            } catch (error) {
+                showMessage('An error occurred. Please try again.', 'error');
+                console.error('Login error:', error);
+            }
+        });
+
+        function showMessage(message, type) {
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Form input validation feedback
+        document.getElementById('email').addEventListener('blur', function() {
+            validateEmail(this);
+        });
+
+        document.getElementById('password').addEventListener('blur', function() {
+            validatePassword(this);
+        });
+
+        function validateEmail(input) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const formGroup = input.parentElement;
+
+            if (input.value && !emailRegex.test(input.value)) {
+                formGroup.classList.add('error');
+            } else {
+                formGroup.classList.remove('error');
+            }
+        }
+
+        function validatePassword(input) {
+            const formGroup = input.parentElement;
+
+            if (input.value.length < 6 && input.value) {
+                formGroup.classList.add('error');
+            } else {
+                formGroup.classList.remove('error');
+            }
+        }
+
+        // Dark Mode Toggle
+        function initDarkMode() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // Initialize dark mode on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+        });
+    </script>
+</body>
+</html>
